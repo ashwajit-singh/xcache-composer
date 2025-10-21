@@ -95,3 +95,18 @@ lazy val chipSettings = Seq(
   }
 )
 
+Compile / sourceGenerators += Def.task {
+  // Define the output file path for the generated code.
+  val file = (Compile / sourceManaged).value / "xcache" / "generated" / "Controller.scala"
+  
+  // Execute the main function of our GenerateController application.
+  // The 'fork := true' is important to run it in a separate process.
+  (Compile / runMain).toTask(" xcache.framework.GenerateController").value
+
+  // After running, we need to tell sbt that this file was generated.
+  // We copy the file from its generated location to sbt's managed source directory.
+  val generatedFile = new File("src/main/scala/xcache/generated/Controller.scala")
+  IO.copyFile(generatedFile, file)
+  
+  Seq(file)
+}.taskValue
